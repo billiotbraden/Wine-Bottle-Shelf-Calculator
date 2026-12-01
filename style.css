@@ -1,0 +1,66 @@
+/* VOICE: plain shop-drawing, practical, numbers you can cut to
+   IDEA: a drafting sheet pinned to the bench, redrawn for any shelf
+   PICTURE: live top view + two board elevations with dimension chains
+   COLOUR and TYPE: white sheet, ink, wood tan for boards, carmine dimensions; Inter Tight + Inter
+   LAYOUT: inputs column left, drawing large right, cut list tables below; stacks on narrow */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#10131a,#e8e6e1);--mute:light-dark(#5d6168,#a3a7ad);
+--line:light-dark(#d9dbde,#30343a);--panel:light-dark(#f5f5f3,#1b1e22);
+--wood:light-dark(#efc27e,#b98945);--woodedge:light-dark(#8a5a17,#e6b977);
+--shelf:light-dark(#ecebe6,#262a30);--dim:light-dark(#c1121f,#ff7b84);--warn:light-dark(#9a3412,#fdba74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font:700 clamp(28px,4vw,40px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font:600 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 10px}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--panel);border-radius:12px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:600;font-size:14px;margin-bottom:8px}
+label{display:grid;grid-template-columns:1fr 110px;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:6px 0}
+input,select{font:16px Inter,sans-serif;height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--dim);outline-offset:2px}
+input.bad{border-color:var(--dim)}
+.big input{height:52px;font-size:20px;font-weight:600}
+.big{grid-template-columns:1fr 140px;color:var(--ink);font-weight:600;font-size:15px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+.result{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin-bottom:10px}
+.result b{font:700 clamp(26px,3.4vw,36px)/1.1 "Inter Tight",sans-serif}
+.result span{color:var(--mute);font-size:14px}
+.fig{position:relative;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.fig svg{display:block;width:100%}
+.warn{color:var(--warn);font-size:14px;margin:8px 0 0}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:28px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media print{form,.actions,.presets{display:none}.grid{grid-template-columns:1fr}}
+#pdf[hidden]{display:none}
+
+.top{border-bottom:1px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px}
+.brand{font:700 18px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none}
+nav{display:flex;gap:18px}nav a{color:var(--mute);text-decoration:none;font-size:15px}nav a:hover{color:var(--ink)}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.info{border-top:1px solid var(--line)}.info ol,.info ul{max-width:75ch;padding-left:1.2em}.info li{margin:6px 0}
+code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:.9em}
+.foot{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+.printonly{display:none}
+@media print{
+  @page{size:letter landscape;margin:0.4in}
+  :root{color-scheme:light}
+  .top,.sub,.info,.foot,.note,#warn{display:none}
+  h1{display:none}.printonly{display:block;font:700 20px "Inter Tight",sans-serif;margin:0}
+  .band{padding:8px 0}
+  .fig{border:0;break-after:page}
+  .tables{margin-top:0}
+}
+label:has(select){grid-template-columns:1fr;gap:4px}
