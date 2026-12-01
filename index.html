@@ -5,82 +5,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shelf rack calculator</title>
 <meta name="description" content="Lay out half-hole shelf racks for any shelf width: hole spacing, board placement and printable plans.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23efc27e'/%3E%3Cpath d='M4 12h4a4 4 0 0 0 8 0h0a4 4 0 0 0 8 0h4v12H4z' fill='%238a5a17'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232a1d15'/%3E%3Cpath d='M4 13h3a4 4 0 0 0 8 0h2a4 4 0 0 0 8 0h3v11H4z' fill='%23e3a95c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="top"><div class="band bar"><a class="brand" href="./">Shelf rack calculator</a><nav><a href="#how">How to use</a><a href="#build">Build tips</a></nav></div></header>
-<div class="band">
-  <h1>Lay out a half-hole shelf rack for any width</h1><p class="printonly" id="printhead"></p>
-  <p class="sub">Type your shelf width and the drawing and cut numbers redraw. The boards stay 2" in from each side and 1-1/2" from the front and back. Fractions like 26 1/4, 26-1/4 or 26.25 all work.</p>
-</div>
-<div class="band grid" style="padding-top:0">
-  <form id="f" autocomplete="off">
-    <fieldset>
-      <label class="big">Shelf width <input id="W" value="26 1/4" inputmode="text"></label>
-      <div class="presets" id="presets"></div>
-    </fieldset>
-    <fieldset>
-      <legend>Shelf</legend>
-      <label>Depth <input id="D" value="11 1/16"></label>
-      <label>Board thickness <input id="T" value="3/4"></label>
-    </fieldset>
-    <fieldset>
-      <legend>Board placement</legend>
-      <label>From each side <input id="S" value="2"></label>
-      <label>From front edge <input id="FF" value="1 1/2"></label>
-      <label>From back edge <input id="BB" value="1 1/2"></label>
-    </fieldset>
-    <fieldset>
-      <legend>Front board</legend>
-      <label>Height <input id="FH" value="1 3/4"></label>
-      <label>Hole size <input id="FD" value="1 3/4"></label>
-    </fieldset>
-    <fieldset>
-      <legend>Back board</legend>
-      <label>Height <input id="BH" value="2 3/4"></label>
-      <label>Hole size <input id="BD" value="3"></label>
-      <label>Min. between holes <input id="G" value="1/2"></label>
-    </fieldset>
-    <fieldset style="margin:0">
-      <legend>Hole pattern</legend>
-      <label>Spacing <select id="mode"><option value="fixed">Tightest, centered</option><option value="even">Spread evenly</option></select></label>
-      <label>Number of holes <select id="N"><option value="auto">Most that fit</option></select></label>
-    </fieldset>
-    <div class="actions"><button type="button" id="reset">Reset to defaults</button></div>
-  </form>
+<form id="f" autocomplete="off">
 
-  <div>
-    <div class="result" id="result"></div>
-    <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Shelf top view and board elevations with dimensions"></svg></div>
-    <div id="warn"></div>
-    <div class="actions"><button type="button" id="print" class="primary">Print</button><button type="button" id="pdf">Download PDF</button><button type="button" id="share">Copy share link</button><button type="button" id="copy">Copy measurements</button><span id="copied" style="align-self:center;font-size:14px;color:var(--mute)"></span></div>
-    <div class="tables" id="tables"></div>
-    <p class="note">Hole centers sit right on the top edge of each board, so you get a true half circle. Numbers are rounded to the nearest 1/16". "Tightest, centered" spaces the back holes the minimum apart and centers the group on the board. "Spread evenly" makes the wood between holes and at the ends all the same.</p>
+<header class="hero">
+  <div class="wrap">
+    <nav class="bar">
+      <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor" opacity=".14"/><path d="M4 13h3a4 4 0 0 0 8 0h2a4 4 0 0 0 8 0h3v11H4z" fill="var(--wood)"/></svg>Shelf rack calculator</a>
+      <div class="links"><a href="#how">How to use</a><a href="#build">Build tips</a></div>
+    </nav>
+
+    <div class="intro">
+      <div>
+        <h1>Lay out a half&#8209;hole rack for any shelf</h1>
+        <p class="lede">Enter your shelf width. You get hole spacing, board placement and a drawing you can take to the shop.</p>
+      </div>
+      <div class="widthbox">
+        <label for="W" class="wlabel">My shelf is</label>
+        <div class="wfield"><input id="W" value="26 1/4" inputmode="text" aria-describedby="whint"><span>inches wide</span></div>
+        <p id="whint" class="hint">26 1/4, 26-1/4 or 26.25 all work</p>
+        <div class="presets" id="presets" aria-label="Common widths"></div>
+      </div>
+    </div>
+
+    <div class="stats" id="result" aria-live="polite"></div>
   </div>
-</div>
+</header>
 
+<main class="wrap main">
+  <section class="sheet">
+    <div class="sheethead">
+      <div>
+        <p class="tag">Drawing</p>
+        <p class="printonly" id="printhead"></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="print" class="primary">Print</button>
+        <button type="button" id="pdf">Download PDF</button>
+        <button type="button" id="share">Copy share link</button>
+        <button type="button" id="copy">Copy measurements</button>
+      </div>
+    </div>
+    <span id="copied" class="toast" role="status"></span>
+    <div id="warn"></div>
+    <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Shelf top view and board elevations with dimensions"></svg></div>
+  </section>
 
-<section class="band info" id="how">
-  <h2>How to use</h2>
-  <ol>
-    <li>Measure your shelf width and type it in the big box. Fractions like <code>26 1/4</code>, <code>26-1/4</code> or <code>26.25</code> all work.</li>
-    <li>Check the depth and the rest of the settings. They're set for 3/4" boards, a 1-3/4" front board with 1-3/4" holes and a 2-3/4" back board with 3" holes.</li>
-    <li>Pick a hole pattern. <b>Tightest, centered</b> packs the most holes in with the minimum wood between them. <b>Spread evenly</b> makes every gap the same.</li>
-    <li>Hit <b>Print</b> for a shop copy, <b>Download PDF</b> for a file, or <b>Copy share link</b> to send someone this exact setup.</li>
-  </ol>
+  <div class="lower">
+    <aside class="settings">
+      <details open>
+        <summary>Adjust boards and holes</summary>
+        <div class="groups">
+          <fieldset>
+            <legend>Shelf</legend>
+            <label>Depth <input id="D" value="11 1/16"></label>
+            <label>Board thickness <input id="T" value="3/4"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Board placement</legend>
+            <label>From each side <input id="S" value="2"></label>
+            <label>From front edge <input id="FF" value="1 1/2"></label>
+            <label>From back edge <input id="BB" value="1 1/2"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Front board</legend>
+            <label>Height <input id="FH" value="1 3/4"></label>
+            <label>Hole size <input id="FD" value="1 3/4"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Back board</legend>
+            <label>Height <input id="BH" value="2 3/4"></label>
+            <label>Hole size <input id="BD" value="3"></label>
+            <label>Min. between holes <input id="G" value="1/2"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Hole pattern</legend>
+            <label class="sel">Spacing <select id="mode"><option value="fixed">Tightest, centered</option><option value="even">Spread evenly</option></select></label>
+            <label class="sel">Number of holes <select id="N"><option value="auto">Most that fit</option></select></label>
+          </fieldset>
+        </div>
+        <button type="button" id="reset" class="ghost">Reset to defaults</button>
+      </details>
+    </aside>
+
+    <section class="cut">
+      <div class="tables" id="tables"></div>
+      <p class="note">Hole centers sit right on the top edge of each board, so you get a true half circle. Numbers are rounded to the nearest 1/16". <b>Tightest, centered</b> spaces the back holes the minimum apart and centers the group. <b>Spread evenly</b> makes every gap, including the ends, the same.</p>
+    </section>
+  </div>
+</main>
+</form>
+
+<section class="info" id="how">
+  <div class="wrap two">
+    <h2>How to use</h2>
+    <ol>
+      <li><b>Measure the shelf width</b> and type it at the top. The drawing and every number update as you type.</li>
+      <li><b>Check the settings.</b> They're set for 3/4" boards, a 1-3/4" front board with 1-3/4" holes, and a 2-3/4" back board with 3" holes.</li>
+      <li><b>Pick a hole pattern.</b> Tightest fits the most holes; spread evenly makes every gap match.</li>
+      <li><b>Print it,</b> download a PDF, or copy a share link that opens this exact setup for someone else.</li>
+    </ol>
+  </div>
 </section>
-<section class="band info" id="build">
-  <h2>Build tips</h2>
-  <ul>
-    <li>Tape the front and back boards together with the ends flush and mark the hole centers across both at once, so the holes line up.</li>
-    <li>For clean half holes, clamp each board edge to edge with a scrap of the same thickness, put the center mark on the seam and drill a full hole with a Forstner bit or hole saw.</li>
-    <li>Drill from both faces, or back the board with scrap, to keep tear-out off the show side.</li>
-  </ul>
+<section class="info alt" id="build">
+  <div class="wrap two">
+    <h2>Build tips</h2>
+    <ul>
+      <li><b>Mark both boards at once.</b> Tape them together with the ends flush and carry the centers across, so the holes line up front to back.</li>
+      <li><b>Drill on a seam.</b> Clamp each board edge to edge with a scrap of the same thickness, put the center on the seam and drill a full hole with a Forstner bit or hole saw.</li>
+      <li><b>Stop tear-out.</b> Back the board with scrap, or drill partway from each face.</li>
+    </ul>
+  </div>
 </section>
-<footer class="band foot">All dimensions in inches, rounded to the nearest 1/16". Hole centers sit on the top edge of each board.</footer>
+<footer class="foot"><div class="wrap">All dimensions in inches, rounded to the nearest 1/16". Hole centers sit on the top edge of each board.</div></footer>
+
 <script src="js/app.js"></script>
 </body>
 </html>

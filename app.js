@@ -29,7 +29,7 @@ try{const q=new URLSearchParams(location.search);if([...q.keys()].length){for(co
 if(!fromUrl)try{const saved=JSON.parse(localStorage.getItem('shelfcalc')||'{}');for(const k of ids)if(saved[k]!=null&&$(k))$(k).value=saved[k]}catch(e){}
 
 const presets=["24","26 1/4","30","36","42","48"];
-$('presets').innerHTML=presets.map(p=>`<button type="button" data-w="${p}">${p}"</button>`).join('');
+$('presets').innerHTML=presets.map(p=>`<button type="button" class="chip" data-w="${p}">${p}"</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('W').value=b.dataset.w;update()});
 
 let calc=null;
@@ -70,7 +70,7 @@ function compute(){
 function draw(){
   const svg=$('svg');
   if(!calc||calc.err){svg.setAttribute('viewBox','0 0 600 80');svg.innerHTML=`<text x="300" y="45" text-anchor="middle" fill="currentColor" font-size="14">${calc?'Shelf too narrow to lay out':'Check the highlighted boxes'}</text>`;return}
-  const b=build(Math.max(320,$('fig').clientWidth||600));
+  const cw=$('fig').clientWidth||600;const b=build(Math.max(660,cw));svg.style.minWidth=b.w>cw?b.w+'px':'';$('fig').classList.toggle('scrolls',b.w>cw);
   svg.setAttribute('viewBox',`0 0 ${b.w} ${b.h}`);
   svg.style.fontFamily='Inter,sans-serif';
   svg.innerHTML=b.body;
@@ -142,7 +142,8 @@ function render(){
   if(!calc){$('result').innerHTML='';$('tables').innerHTML='';$('warn').innerHTML='';draw();return}
   if(calc.err){$('result').innerHTML='';$('tables').innerHTML='';$('warn').innerHTML=`<p class="warn">${calc.err}</p>`;draw();return}
   const {v,L,n,c,pitch}=calc;
-  $('result').innerHTML=`<div><b>${n} holes</b> ${n>1?`<span>on ${fr(pitch)} centers</span>`:''}</div><div><b>${fr(L)}</b> <span>board length</span></div>`;
+  const st=(b,l)=>`<div class="stat"><b>${b}</b><span>${l}</span></div>`;
+  $('result').innerHTML=st(n,'holes per board')+st(n>1?fr(pitch):'—','center to center')+st(fr(L),'board length')+st(fr(calc.between),'between boards');
   $('warn').innerHTML=calc.warns.map(w=>`<p class="warn">${w}</p>`).join('');
   const rows=c.map((cc,i)=>`<tr><td>${i+1}</td><td class="n">${fr(cc)}</td><td class="n">${fr(v.S+cc)}</td></tr>`).join('');
   const tr=(a,b)=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`;
@@ -166,6 +167,7 @@ function render(){
 
 function update(){
   calc=compute();
+  document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',parse(b.dataset.w)===parse($('W').value)));
   try{const o={};for(const k of ids)o[k]=$(k).value;localStorage.setItem('shelfcalc',JSON.stringify(o))}catch(e){}
   render();
 }
