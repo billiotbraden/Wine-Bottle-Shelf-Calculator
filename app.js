@@ -1,5 +1,5 @@
 {
-const DEF={W:"26 1/4",D:"11 1/16",T:"3/4",S:"2",FF:"1 1/2",BB:"1 1/2",FH:"1 3/4",FD:"1 3/4",BH:"2 3/4",BD:"3",G:"1/2",mode:"fixed",N:"auto"};
+const DEF={W:"26 1/4",D:"11 1/16",T:"3/4",S:"2",FF:"1 1/2",BB:"1 1/2",FH:"1 3/4",FD:"1 3/4",BH:"2 3/4",BD:"3",G:"1/2",MG:"6",OH:"15",NS:"2",mode:"fixed",N:"auto"};
 const ids=Object.keys(DEF);
 const $=id=>document.getElementById(id);
 
@@ -36,8 +36,12 @@ let calc=null;
 
 function compute(){
   const v={};let ok=true;
-  for(const k of ids){if(k==='mode'||k==='N')continue;v[k]=parse($(k).value);const bad=!(v[k]>=0)||(['W','D','T','BD','FD','BH','FH'].includes(k)&&!(v[k]>0));$(k).classList.toggle('bad',bad);if(bad)ok=false}
+  for(const k of ids){if(k==='mode'||k==='N'||k==='NS')continue;v[k]=parse($(k).value);const bad=!(v[k]>=0)||(['W','D','T','BD','FD','BH','FH','MG','OH'].includes(k)&&!(v[k]>0));$(k).classList.toggle('bad',bad);if(bad)ok=false}
   if(!ok) return null;
+  /* keep boards no more than MG apart: extra depth goes equally to front and back edges */
+  const natural=v.D-v.FF-v.BB-2*v.T;
+  v.minFF=v.FF;v.minBB=v.BB;v.moved=false;
+  if(natural>v.MG){const ex=(natural-v.MG)/2;v.FF+=ex;v.BB+=ex;v.moved=true}
   const L=v.W-2*v.S;
   if(L<=v.BD) return {err:`Shelf is too narrow: the boards would be ${fr(L)} long, not enough for even one ${fr(v.BD)} hole.`};
   const p=v.BD+v.G, endMin=v.G;
@@ -62,7 +66,13 @@ function compute(){
   if(v.FD/2>=v.FH) warns.push(`Front holes (${fr(v.FD)}) are too big for a ${fr(v.FH)} tall board — they'd cut through the bottom.`);
   if(v.BD/2>=v.BH) warns.push(`Back holes (${fr(v.BD)}) are too big for a ${fr(v.BH)} tall board — they'd cut through the bottom.`);
   if(n>1&&pitch<v.FD+0.25) warns.push(`Front holes are very close together at this spacing.`);
-  return {v,L,n,c,pitch,mode,between,warns,
+  /* cabinet: bottom shelf on the floor, shelves spaced so every tier gets the same room */
+  const ns=+$('NS').value||1, sp=v.OH/ns;
+  const tiers=Array.from({length:ns},(_,i)=>({under:i*sp,top:i*sp+v.T}));
+  const cab={ns,sp,tiers,clear:sp-v.T,clearBoard:sp-v.T-Math.max(v.BH,v.FH)};
+  if(cab.clearBoard<0) warns.push(`${ns} shelves won't fit in a ${fr(v.OH)} opening — each shelf with its back board is ${fr(v.T+v.BH)} tall but each tier only gets ${fr(sp)}.`);
+  else if(cab.clearBoard<v.BD/2+0.5) warns.push(`Only ${fr(cab.clearBoard)} above the back board on each tier. Bottles sit about ${fr(v.BD/2)} above the board, so that's tight. Try fewer shelves.`);
+  return {v,L,n,c,pitch,mode,between,warns,cab,
     backWeb:n>1?pitch-v.BD:null,backEnd:c[0]-v.BD/2,backBelow:v.BH-v.BD/2,
     frontWeb:n>1?pitch-v.FD:null,frontEnd:c[0]-v.FD/2,frontBelow:v.FH-v.FD/2};
 }
@@ -156,13 +166,29 @@ function render(){
    ${tr('Back board, back edge to board',fr(v.BB))}
    ${tr('Space between boards',fr(calc.between))}
    ${tr('Board center to board center',fr(calc.between+v.T))}
-  </tbody></table></div>
+   ${tr('Max. space allowed',fr(v.MG))}
+  </tbody></table>${v.moved?`<p class="note" style="margin-top:8px">This shelf is deep enough that the boards moved in from ${fr(v.minFF)} to ${fr(v.FF)} at the front and ${fr(v.minBB)} to ${fr(v.BB)} at the back to keep ${fr(v.MG)} between them.</p>`:''}</div>
+  <div><h2>Cabinet: ${fr(v.OH)} opening, ${calc.cab.ns} ${calc.cab.ns>1?'shelves':'shelf'}</h2><table><thead><tr><th>Shelf</th><th class="n">Underside from floor</th><th class="n">Top of shelf</th></tr></thead><tbody>${calc.cab.tiers.map((t,i)=>`<tr><td>${i+1}${i===0?' (bottom)':''}</td><td class="n">${fr(t.under)}</td><td class="n">${fr(t.top)}</td></tr>`).join('')}</tbody></table><p class="note" style="margin-top:8px">Every tier gets ${fr(calc.cab.clear)} clear above the shelf and ${fr(calc.cab.clearBoard)} above the back board.</p>${cabSvg()}</div>
   <div><h2>Wood left after drilling</h2><table><thead><tr><th></th><th class="n">Back</th><th class="n">Front</th></tr></thead><tbody>
    <tr><td>Between holes</td><td class="n">${n>1?fr(calc.backWeb):'—'}</td><td class="n">${n>1?fr(calc.frontWeb):'—'}</td></tr>
    <tr><td>At each end</td><td class="n">${fr(calc.backEnd)}</td><td class="n">${fr(calc.frontEnd)}</td></tr>
    <tr><td>Below holes</td><td class="n">${fr(calc.backBelow)}</td><td class="n">${fr(calc.frontBelow)}</td></tr>
   </tbody></table></div>`;
   draw();
+}
+
+function cabSvg(){
+  const {v,cab}=calc;if(cab.clearBoard<0)return '';
+  const H=260,k=H/v.OH,W=160,kd=W/v.D,x0=64,y0=12,f=n=>n.toFixed(1);
+  let s=`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="none" stroke="var(--mute)"/>`;
+  cab.tiers.forEach((t,i)=>{const yb=y0+H-t.under*k;
+    s+=`<rect x="${x0}" y="${f(yb-v.T*k)}" width="${W}" height="${f(v.T*k)}" fill="var(--shelf)" stroke="var(--mute)" stroke-width="0.8"/>`;
+    s+=`<rect x="${f(x0+v.FF*kd)}" y="${f(yb-(v.T+v.FH)*k)}" width="${f(v.T*kd)}" height="${f(v.FH*k)}" fill="var(--wood)" stroke="var(--woodedge)" stroke-width="0.8"/>`;
+    s+=`<rect x="${f(x0+W-(v.BB+v.T)*kd)}" y="${f(yb-(v.T+v.BH)*k)}" width="${f(v.T*kd)}" height="${f(v.BH*k)}" fill="var(--wood)" stroke="var(--woodedge)" stroke-width="0.8"/>`;
+    s+=`<line x1="${x0-6}" y1="${f(yb)}" x2="${x0}" y2="${f(yb)}" stroke="var(--dim)"/><text x="${x0-9}" y="${f(yb+4)}" font-size="12" text-anchor="end" fill="var(--dim)">${fr(t.under)}</text>`;});
+  s+=`<text x="${x0-9}" y="${y0+4}" font-size="12" text-anchor="end" fill="var(--ink)">${fr(v.OH)}</text>`;
+  s+=`<text x="${x0}" y="${y0+H+18}" font-size="12" fill="var(--mute)">Front</text><text x="${x0+W}" y="${y0+H+18}" font-size="12" text-anchor="end" fill="var(--mute)">Back</text>`;
+  return `<svg viewBox="0 0 ${x0+W+8} ${H+y0+26}" style="display:block;width:100%;max-width:280px;margin-top:12px" font-family="Inter,sans-serif" role="img" aria-label="Side view of the cabinet with shelf positions">${s}</svg>`;
 }
 
 function update(){
@@ -179,7 +205,7 @@ $('reset').addEventListener('click',()=>{for(const k of ids)$(k).value=DEF[k];hi
 $('copy').addEventListener('click',async()=>{
   if(!calc||calc.err)return;
   const {v,L,n,c,pitch}=calc;
-  const txt=[`Shelf ${fr(v.W)} x ${fr(v.D)}`,`Boards: ${fr(L)} long, ${fr(v.S)} in from each side`,`Front board ${fr(v.FF)} from front, back board ${fr(v.BB)} from back, ${fr(calc.between)} between`,`${n} holes${n>1?` on ${fr(pitch)} centers`:''}`,`Hole centers from board end: ${c.map(fr).join(', ')}`,`Hole centers from shelf edge: ${c.map(x=>fr(x+v.S)).join(', ')}`].join('\n');
+  const txt=[`Shelf ${fr(v.W)} x ${fr(v.D)}`,`Boards: ${fr(L)} long, ${fr(v.S)} in from each side`,`Front board ${fr(v.FF)} from front, back board ${fr(v.BB)} from back, ${fr(calc.between)} between`,`${n} holes${n>1?` on ${fr(pitch)} centers`:''}`,`Hole centers from board end: ${c.map(fr).join(', ')}`,`Hole centers from shelf edge: ${c.map(x=>fr(x+v.S)).join(', ')}`,`Cabinet ${fr(v.OH)} opening, ${calc.cab.ns} shelves: undersides at ${calc.cab.tiers.map(t=>fr(t.under)).join(', ')} from the floor, ${fr(calc.cab.clear)} clear per tier`].join('\n');
   try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy not allowed here'}
   setTimeout(()=>$('copied').textContent='',2500);
 });
@@ -232,6 +258,8 @@ async function makePdf(){
   head('Boards',M);
   row(M,[[`Back board: ${fr(L)} long x ${fr(v.BH)} tall, ${n} half holes ${fr(v.BD)} across`,0]],y+20);
   row(M,[[`Front board: ${fr(L)} long x ${fr(v.FH)} tall, ${n} half holes ${fr(v.FD)} across`,0]],y+36);
+  y+=66;head('Cabinet',M);
+  row(M,[[`${fr(v.OH)} opening, ${calc.cab.ns} shelves. Shelf undersides from cabinet floor: ${calc.cab.tiers.map(t=>fr(t.under)).join(', ')}. ${fr(calc.cab.clear)} clear above each shelf.`,0]],y+20);
   return doc.output('blob');
 }
 $('print').addEventListener('click',()=>{if(calc&&!calc.err){$('printhead').textContent=plain(`Shelf rack plan - ${fr(calc.v.W)} wide x ${fr(calc.v.D)} deep shelf`);window.print()}});
